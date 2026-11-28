@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from nexcve_api.config import get_settings
+from nexcve_api.timeline_api import router as timeline_router
 
 logging.basicConfig(
     level=get_settings().log_level,
@@ -20,6 +21,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title=get_settings().app_name, lifespan=lifespan)
+app.include_router(timeline_router)
 
 
 @app.get("/health", tags=["operations"])

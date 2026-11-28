@@ -66,3 +66,7 @@ CI service-container job. Local SQLite migration results must not be reported
 as PostgreSQL results.
 
 M4.5 adds NVD provenance fields to CVSS and CWE records and adds `nvd_applicabilities` and `nvd_references`. Applicability stores the original nested JSON tree plus selected CPE match boundaries; it does not replace AND/OR/negation semantics with a flattened product list. All NVD typed rows link back to the raw observation.
+
+M4.6 extends `timeline_events` with deterministic event keys, raw-observation
+links, source/retrieval timestamps, and JSON payloads. The uniqueness constraint
+prevents duplicate replay events while preserving all underlying evidence.

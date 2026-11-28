@@ -19,3 +19,4 @@ No domain implementation, database migration, deployment workflow, or production
 - Added PostgreSQL 16 CI service-container migration and persistence integration checks; local PostgreSQL verification remains pending.
 
 - M4.5 NVD enrichment: added API 2.0 parsing/acquisition, bounded pagination and retry handling, CVSS/CWE/reference/CPE provenance, historical records, and PostgreSQL CI coverage.
+- M4.6 timeline intelligence: added deterministic provenance-linked events, historical query services, source comparison, and versioned vulnerability history routes.

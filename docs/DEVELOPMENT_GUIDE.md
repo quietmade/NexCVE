@@ -144,3 +144,7 @@ package and may require regeneration when the Python version, platform, or
 dependency declarations change; it is not a universal cross-platform lockfile.
 
 NVD acquisition is explicit and fixture-friendly. Configure `NVD_API_KEY` only in the runtime environment when needed; use `NvdApiClient(base_url=...)` with a local test server or fixture adapter for tests. Do not place keys in `.env.example`, source, logs, or Postman files.
+
+Timeline queries are available through the versioned `/v1/vulnerabilities/{cve_id}`
+history routes documented in `docs/TIMELINE_DESIGN.md`. They use bounded
+pagination and never infer removals from missing source fields.

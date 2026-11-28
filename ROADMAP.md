@@ -28,3 +28,4 @@ M4.4 adds KEV catalog membership and historical EPSS probability enrichment whil
 PostgreSQL integration verification remains an environment-dependent release gate; CI coverage is configured but not locally executed.
 
 M4.5 adds NVD API 2.0 enrichment for CVSS, CWE, references, and nested CPE applicability while preserving source-specific historical evidence.
+M4.6 adds queryable vulnerability timelines, deterministic change events, historical enrichment views, and source comparison.

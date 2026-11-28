@@ -564,16 +564,21 @@ class TimelineEvent(Base):
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=new_uuid)
     vulnerability_id: Mapped[UUID] = mapped_column(ForeignKey("vulnerabilities.id"), nullable=False)
     source_id: Mapped[UUID | None] = mapped_column(ForeignKey("sources.id"))
+    raw_observation_id: Mapped[UUID | None] = mapped_column(ForeignKey("raw_observations.id"))
+    event_key: Mapped[str | None] = mapped_column(String(255))
     event_type: Mapped[str] = mapped_column(String(50), nullable=False)
     event_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    observed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=utc_now)
     date_precision: Mapped[str | None] = mapped_column(String(20))
     timezone: Mapped[str | None] = mapped_column(String(50))
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="unknown")
     evidence_uri: Mapped[str | None] = mapped_column(String(2048))
+    payload: Mapped[dict[str, Any] | None] = mapped_column(JSON_VALUE_TYPE)
 
     vulnerability: Mapped[Vulnerability] = relationship(back_populates="timeline_events")
 
     __table_args__ = (
+        UniqueConstraint("vulnerability_id", "event_key", name="uq_timeline_event_key"),
         Index("ix_timeline_events_vulnerability_time", "vulnerability_id", "event_at"),
     )
 

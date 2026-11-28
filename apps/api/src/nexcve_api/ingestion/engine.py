@@ -20,6 +20,7 @@ from nexcve_api.db.base import (
 from nexcve_api.ingestion.cve_list_v5 import CveListV5Adapter
 from nexcve_api.ingestion.normalization import normalized_fields
 from nexcve_api.ingestion.types import InvalidSourceRecord, SourceRecord
+from nexcve_api.timeline import TimelineRecorder
 
 RUN_PENDING = "PENDING"
 RUNNING = "RUNNING"
@@ -211,6 +212,16 @@ class IngestionEngine:
                 )
             )
         run.accepted_count += 1
+        TimelineRecorder(self.session).record(
+            vulnerability.id,
+            "source_record_changed",
+            f"{run.source_id}:{record.source_record_key}:{checksum}",
+            source_id=run.source_id,
+            raw_observation_id=observation.id,
+            event_at=record.source_updated_at or record.source_published_at,
+            evidence_uri=record.source_reference,
+            payload={"source_record_key": record.source_record_key},
+        )
 
     def _checkpoint(self, source: Source) -> SourceSyncCheckpoint:
         checkpoint = self.session.scalar(

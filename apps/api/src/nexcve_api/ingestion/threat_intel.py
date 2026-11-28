@@ -26,6 +26,7 @@ from nexcve_api.ingestion.engine import (
 from nexcve_api.ingestion.epss import EpssAdapter
 from nexcve_api.ingestion.kev import KevAdapter
 from nexcve_api.ingestion.types import RecordValidationError, SourceRecord
+from nexcve_api.timeline import TimelineRecorder
 
 
 class ThreatIntelEngine:
@@ -128,6 +129,16 @@ class ThreatIntelEngine:
             self._kev(run, vulnerability, observation, record)
         else:
             self._epss(run, vulnerability, observation, record)
+        TimelineRecorder(self.session).record(
+            vulnerability.id,
+            "kev_changed" if isinstance(adapter, KevAdapter) else "epss_changed",
+            f"{run.source_id}:{record.source_record_key}:{checksum}",
+            source_id=run.source_id,
+            raw_observation_id=observation.id,
+            event_at=record.source_published_at,
+            evidence_uri=record.source_reference,
+            payload={"source_record_key": record.source_record_key},
+        )
         run.accepted_count += 1
 
     def _kev(

@@ -30,6 +30,7 @@ from nexcve_api.ingestion.engine import (
 )
 from nexcve_api.ingestion.nvd import NvdAdapter
 from nexcve_api.ingestion.types import SourceRecord
+from nexcve_api.timeline import TimelineRecorder
 
 
 class NvdEngine:
@@ -172,6 +173,16 @@ class NvdEngine:
         self.session.add(revision)
         self.session.flush()
         self.session.add(RevisionAssertion(revision=revision, assertion_version=version))
+        TimelineRecorder(self.session).record(
+            vulnerability.id,
+            "nvd_enrichment_changed",
+            f"{run.source_id}:{record.source_record_key}:{checksum}",
+            source_id=run.source_id,
+            raw_observation_id=observation.id,
+            event_at=record.source_updated_at or record.source_published_at,
+            evidence_uri=record.source_reference,
+            payload={"source_record_key": record.source_record_key},
+        )
         run.accepted_count += 1
 
     def _metrics(

@@ -4,7 +4,14 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from nexcve_api.db.base import CvssMetric, NvdApplicability, NvdReference, Source, Vulnerability
+from nexcve_api.db.base import (
+    CvssMetric,
+    NvdApplicability,
+    NvdReference,
+    Source,
+    TimelineEvent,
+    Vulnerability,
+)
 from nexcve_api.db.session import create_database_engine
 
 pytestmark = pytest.mark.skipif(
@@ -65,6 +72,15 @@ def test_postgres_models_jsonb_uuid_and_transaction_rollback() -> None:
                 version="4.0",
                 vector="CVSS:4.0/AV:N",
                 base_score=7.5,
+            )
+        )
+        session.add(
+            TimelineEvent(
+                vulnerability_id=vulnerability.id,
+                source_id=source.id,
+                event_key="postgres-integration:event",
+                event_type="nvd_enrichment_changed",
+                payload={"source": "nvd"},
             )
         )
         session.commit()

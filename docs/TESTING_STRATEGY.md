@@ -75,3 +75,7 @@ foreign-key-backed persistence, and transaction rollback. It has not been
 executed in the current local environment.
 
 M4.5 tests cover NVD API 2.0 parsing, malformed responses, pagination/date filters, optional API-key handling, CVSS/CWE/reference/CPE normalization, changed-record history, and checkpoint persistence. PostgreSQL CI additionally checks NVD JSON applicability/reference and CVSS persistence; live NVD network access is not used.
+
+M4.6 tests cover deterministic event creation, replay idempotency, chronological
+ordering, filtering, pagination, and API route registration. PostgreSQL CI also
+persists a timeline event with JSON payload and source attribution.
