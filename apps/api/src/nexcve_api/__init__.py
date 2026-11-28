@@ -1,0 +1,1 @@
+"""NexCVE API application package."""

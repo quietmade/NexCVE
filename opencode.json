@@ -1,0 +1,20 @@
+{
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+      "filesystem": {
+        "type": "local",
+          "command": [
+            "npx",
+            "-y",
+            "@modelcontextprotocol/server-filesystem",
+            "--read-only",
+            "."
+          ]
+      }
+    }
+  }
+}

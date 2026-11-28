@@ -1,0 +1,16 @@
+{
+  "name": "nexcve",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "npm@11.19.1",
+  "engines": {
+    "node": ">=22 <25",
+    "npm": ">=11 <12"
+  },
+  "scripts": {
+    "dev:web": "npm --prefix apps/web run dev",
+    "build:web": "npm --prefix apps/web run build",
+    "lint:web": "npm --prefix apps/web run lint",
+    "typecheck:web": "npm --prefix apps/web run typecheck"
+  }
+}

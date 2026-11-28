@@ -1,0 +1,19 @@
+# Changelog
+
+**Purpose:** Preserve a chronological record of project-owned documentation and implementation changes.
+
+## Unreleased
+### Added
+- Initial project documentation foundation: charter, requirements, roadmap, tasks, contribution and security guidance, architecture, database, data sources, development guide, and ADRs.
+- Phase 1 engineering blueprint: narrowed MVP, measurable acceptance criteria, source limitations, security/reliability requirements, practical historical evidence revisions, Phase 2 sequence, and ADRs 0004-0005.
+- Phase 2 repository foundation: Next.js/TypeScript/Tailwind and FastAPI application shells, pinned dependency manifests, local PostgreSQL Compose configuration, environment template, and CI checks.
+- Phase 2 verification: completed frontend and backend runtime checks, added local Postman collection/environment for the implemented health endpoint, and documented local API testing.
+- M4 database foundation: added SQLAlchemy models, PostgreSQL configuration, transaction/session helpers, Alembic environment and initial migration, plus model and migration tests.
+- M4.2 ingestion foundation: added the CVE List V5 adapter, ingestion lifecycle, raw evidence preservation, checksum idempotency, quarantine handling, bounded retries, and ingestion tests.
+### Notes
+No domain implementation, database migration, deployment workflow, or production credentials are included. License, source redistribution, retention, hosting, and production disclosure-channel decisions remain pending.
+
+- M4.2 ingestion foundation: added the CVE List V5 adapter, ingestion lifecycle, raw evidence preservation, checksum idempotency, quarantine handling, bounded retries, and ingestion tests.
+- M4.3 acquisition and normalization: added opt-in official Git synchronization, local checkout discovery, source revision checkpoints, and provenance-preserving lifecycle/description/reference assertions.
+- M4.4 threat intelligence: added CISA KEV and FIRST EPSS adapters, typed historical observations, provenance links, validation, idempotency, and quarantine handling.
+- Added PostgreSQL 16 CI service-container migration and persistence integration checks; local PostgreSQL verification remains pending.
