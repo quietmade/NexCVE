@@ -23,3 +23,4 @@ No domain implementation, database migration, deployment workflow, or production
 - M4.7 data quality: added structured validation findings, transparent completeness/coverage/freshness summaries, and conflict-preserving reconciliation endpoints.
 - M5.0 public API: added versioned read-only vulnerability profiles, collections, intelligence endpoints, OpenAPI contracts, ETags, and documented rate protection.
 - M5.1 discovery: added keyword search, filtering/sorting support, shareable search URLs, and a responsive Next.js vulnerability explorer.
+- M5.3 analytics: added SQL-backed overview, severity, trends, KEV, EPSS, CWE, vendor, and product analytics with a responsive dashboard.

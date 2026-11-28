@@ -32,3 +32,4 @@ M4.6 adds queryable vulnerability timelines, deterministic change events, histor
 M4.7 adds deterministic data-quality findings and provenance-preserving cross-source reconciliation.
 M5.0 adds the first stable, public, read-only vulnerability API under `/v1`.
 M5.1 adds shareable vulnerability search and the initial public discovery interface.
+M5.3 adds database-backed vulnerability analytics and a responsive dashboard.

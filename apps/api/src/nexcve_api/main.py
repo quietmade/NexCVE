@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from nexcve_api.analytics_api import router as analytics_router
 from nexcve_api.config import get_settings
 from nexcve_api.public_api import router as public_router
 from nexcve_api.quality_api import router as quality_router
@@ -29,6 +30,7 @@ app = FastAPI(title=get_settings().app_name, lifespan=lifespan)
 app.include_router(timeline_router)
 app.include_router(quality_router)
 app.include_router(public_router)
+app.include_router(analytics_router)
 
 _rate_state: dict[str, tuple[float, int]] = {}
 _RATE_WINDOW = 60.0

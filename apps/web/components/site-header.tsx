@@ -22,7 +22,7 @@ export function SiteHeader() {
       <nav id="site-nav" className={open ? "site-nav open" : "site-nav"}>
         <Link href="/">Home</Link>
         <Link href="/search">Vulnerability search</Link>
-        <span className="nav-muted">Analytics <small>soon</small></span>
+        <Link href="/analytics">Analytics</Link>
         <a href="/docs">Documentation</a>
       </nav>
     </header>

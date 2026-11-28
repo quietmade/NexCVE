@@ -31,3 +31,6 @@ Profile pages at `/vulnerabilities/{cve_id}` provide dynamic titles,
 descriptions, canonical URLs, and Open Graph metadata derived from the CVE
 identifier. Profile sections fetch only normalized public API responses;
 historical and quality data remain explicitly source-attributed.
+
+The analytics dashboard is available at `/analytics` and its aggregation
+semantics are documented in `docs/ANALYTICS.md`.

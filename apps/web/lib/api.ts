@@ -73,3 +73,8 @@ export async function fetchJson<T>(path: string, signal?: AbortSignal): Promise<
 export async function fetchProfile(cveId: string, signal?: AbortSignal) {
   return fetchJson<Profile>(`/v1/vulnerabilities/${encodeURIComponent(cveId)}`, signal);
 }
+
+export type AnalyticsOverview = { total_indexed: number; critical: number; high: number; kev_listed: number; with_epss: number; published_with_dates: number; severity_methodology: string };
+export type AnalyticsPoint = { period: string; count: number };
+export type AnalyticsItem = { name: string; count: number };
+export type EpssAnalytics = { observations: { date: string; average_score: number; count: number }[]; distribution: { bucket: string; count: number }[] };
