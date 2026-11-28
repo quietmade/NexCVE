@@ -36,3 +36,6 @@ Endpoints:
 The current implementation uses SQL aggregation and bounded rankings. It does
 not add a cache or analytics warehouse; HTTP deployments may add a gateway
 cache when freshness requirements permit.
+
+The public dashboard is available at `/analytics`; its overview KPIs are also
+used by the homepage and are displayed as unavailable if the API request fails.
