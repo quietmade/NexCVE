@@ -24,9 +24,10 @@ Collection responses use:
 ```
 
 Supported collection filters include `cve_id`, `severity`, `kev`, `cwe`,
-`vendor`, `product`, `published_from`, `published_to`, `modified_from`, and
-`modified_to`. Results are ordered by CVE identifier with a maximum page size
-of 100.
+`vendor`, `product`, `q`, `published_from`, `published_to`, `modified_from`,
+and `modified_to`. `sort` supports `published`, `modified`, `score`, and
+`cve_id`. Results have deterministic tie-breaking and a maximum page size of
+100.
 
 Errors use an envelope such as:
 

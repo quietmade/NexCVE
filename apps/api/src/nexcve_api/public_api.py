@@ -1,11 +1,11 @@
 import hashlib
 import json
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from nexcve_api.db.base import (
@@ -207,6 +207,7 @@ def vulnerabilities(
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=100),
     cve_id: str | None = Query(None, min_length=4, max_length=50),
+    q: str | None = Query(None, min_length=2, max_length=200),
     severity: str | None = Query(None, min_length=1, max_length=20),
     kev: bool | None = None,
     cwe: str | None = Query(None, min_length=3, max_length=50),
@@ -216,6 +217,7 @@ def vulnerabilities(
     published_to: datetime | None = None,
     modified_from: datetime | None = None,
     modified_to: datetime | None = None,
+    sort: Literal["published", "modified", "score", "cve_id"] = "modified",
     session: Session = Depends(get_session),
 ) -> Page:
     if published_from and published_to and published_from > published_to:
@@ -229,6 +231,14 @@ def vulnerabilities(
     query = select(Vulnerability).distinct()
     if cve_id:
         query = query.where(Vulnerability.canonical_id == cve_id.upper())
+    if q:
+        term = f"%{q.casefold()}%"
+        query = query.where(
+            or_(
+                func.lower(Vulnerability.canonical_id).like(term),
+                func.lower(Vulnerability.description).like(term),
+            )
+        )
     if published_from:
         query = query.where(Vulnerability.published_at >= published_from)
     if published_to:
@@ -251,12 +261,22 @@ def vulnerabilities(
             query = query.where(func.lower(Vendor.canonical_name) == vendor.lower())
         if product:
             query = query.where(func.lower(Product.canonical_name) == product.lower())
+    if sort == "score":
+        query = query.outerjoin(CvssMetric).order_by(
+            CvssMetric.base_score.desc().nulls_last(), Vulnerability.canonical_id.asc()
+        )
+    elif sort == "published":
+        query = query.order_by(
+            Vulnerability.published_at.desc().nulls_last(), Vulnerability.canonical_id.asc()
+        )
+    elif sort == "modified":
+        query = query.order_by(
+            Vulnerability.modified_at.desc().nulls_last(), Vulnerability.canonical_id.asc()
+        )
+    else:
+        query = query.order_by(Vulnerability.canonical_id.asc())
     total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
-    rows = session.scalars(
-        query.order_by(Vulnerability.canonical_id.asc())
-        .offset((page - 1) * page_size)
-        .limit(page_size)
-    ).all()
+    rows = session.scalars(query.offset((page - 1) * page_size).limit(page_size)).all()
     return Page(
         items=[
             {

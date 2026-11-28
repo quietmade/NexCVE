@@ -55,3 +55,4 @@ The implementation order and dependencies are specified in `ROADMAP.md`. M3 esta
 - [x] M4.6 vulnerability timeline and change intelligence: deterministic provenance-linked events, historical query services, source comparison, and versioned history routes. PostgreSQL execution remains CI-dependent.
 - [x] M4.7 data quality and cross-source reconciliation: structured validation findings, completeness/coverage/freshness summaries, and conflict-preserving API queries. PostgreSQL execution remains CI-dependent.
 - [x] M5.0 public vulnerability API: versioned profiles, collection filters, intelligence endpoints, response contracts, caching, rate protection, and OpenAPI documentation.
+- [x] M5.1 search, discovery, and responsive Next.js interface backed by real public API data.

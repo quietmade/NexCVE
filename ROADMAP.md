@@ -31,3 +31,4 @@ M4.5 adds NVD API 2.0 enrichment for CVSS, CWE, references, and nested CPE appli
 M4.6 adds queryable vulnerability timelines, deterministic change events, historical enrichment views, and source comparison.
 M4.7 adds deterministic data-quality findings and provenance-preserving cross-source reconciliation.
 M5.0 adds the first stable, public, read-only vulnerability API under `/v1`.
+M5.1 adds shareable vulnerability search and the initial public discovery interface.

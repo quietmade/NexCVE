@@ -22,3 +22,4 @@ No domain implementation, database migration, deployment workflow, or production
 - M4.6 timeline intelligence: added deterministic provenance-linked events, historical query services, source comparison, and versioned vulnerability history routes.
 - M4.7 data quality: added structured validation findings, transparent completeness/coverage/freshness summaries, and conflict-preserving reconciliation endpoints.
 - M5.0 public API: added versioned read-only vulnerability profiles, collections, intelligence endpoints, OpenAPI contracts, ETags, and documented rate protection.
+- M5.1 discovery: added keyword search, filtering/sorting support, shareable search URLs, and a responsive Next.js vulnerability explorer.

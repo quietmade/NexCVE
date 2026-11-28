@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from nexcve_api.db.base import Base
+from nexcve_api.db.base import Base, Vulnerability
 from nexcve_api.db.session import get_session
 from nexcve_api.main import app
 
@@ -45,3 +45,41 @@ def test_invalid_pagination_is_rejected() -> None:
     response = TestClient(app).get("/v1/vulnerabilities?page=0")
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "validation_error"
+
+
+def test_collection_supports_keyword_search_and_pagination() -> None:
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        session.add_all(
+            [
+                Vulnerability(
+                    canonical_id="CVE-2026-0001",
+                    description="Example database vulnerability",
+                ),
+                Vulnerability(
+                    canonical_id="CVE-2026-0002",
+                    description="Unrelated issue",
+                ),
+            ]
+        )
+        session.commit()
+
+    def session() -> Iterator[Session]:
+        with Session(engine) as value:
+            yield value
+
+    app.dependency_overrides[get_session] = session
+    try:
+        response = TestClient(app).get(
+            "/v1/vulnerabilities?q=DATABASE&page=1&page_size=1&sort=cve_id"
+        )
+        assert response.status_code == 200
+        assert response.json()["total"] == 1
+        assert response.json()["items"][0]["cve_id"] == "CVE-2026-0001"
+    finally:
+        app.dependency_overrides.clear()
