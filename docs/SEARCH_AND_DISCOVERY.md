@@ -26,3 +26,8 @@ npm run dev:web
 
 The API remains the source of truth. Search results are bounded and ordered
 deterministically by the selected sort plus CVE identifier.
+
+Profile pages at `/vulnerabilities/{cve_id}` provide dynamic titles,
+descriptions, canonical URLs, and Open Graph metadata derived from the CVE
+identifier. Profile sections fetch only normalized public API responses;
+historical and quality data remain explicitly source-attributed.

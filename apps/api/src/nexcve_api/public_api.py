@@ -74,12 +74,17 @@ def _product(item: AffectedProduct) -> dict[str, Any]:
 def _kev(item: KevRecord) -> dict[str, Any]:
     return {
         "id": str(item.id),
+        "vulnerability_name": item.vulnerability_name,
+        "short_description": item.short_description,
         "date_added": _dt(item.date_added),
         "due_date": _dt(item.due_date),
         "vendor_project": item.vendor_project,
         "product": item.product,
         "required_action": item.required_action,
         "known_ransomware_campaign_use": item.known_ransomware_campaign_use,
+        "forensic_triage": item.forensic_triage,
+        "notes": item.notes,
+        "catalog_version": item.catalog_version,
         "source_id": str(item.source_id),
     }
 
