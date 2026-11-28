@@ -20,6 +20,9 @@ personalization, news correlation, or graph visualization.
 - **Quality:** versioned read endpoints expose structured findings,
   completeness, source coverage, freshness, and source comparisons without
   selecting a universal authority.
+- **Public API:** M5.0 profile and collection contracts are documented in
+  `docs/PUBLIC_API.md`; handlers return normalized response objects rather than
+  SQLAlchemy models or raw observations.
 
 ## Contract requirements
 
