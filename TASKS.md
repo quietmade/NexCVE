@@ -50,3 +50,5 @@ The implementation order and dependencies are specified in `ROADMAP.md`. M3 esta
 - [x] M4.3 controlled CVE List acquisition, source revision checkpoints, incremental replay, and field-level normalization for lifecycle metadata, descriptions, references, and container provenance. PostgreSQL integration remains pending.
 - [x] M4.4 threat-intelligence enrichment: CISA KEV and FIRST EPSS adapters, typed historical observations, provenance links, validation, idempotency, quarantine, and tests. PostgreSQL integration remains pending.
 - [ ] M4.1 PostgreSQL integration verification: CI service-container coverage added; local execution remains pending because PostgreSQL is unavailable.
+
+- [x] M4.5 NVD API 2.0 adapter, controlled pagination/retry acquisition, checkpoint-compatible ingestion, CVSS/CWE/reference/CPE enrichment, historical provenance, and PostgreSQL CI coverage. Live PostgreSQL/CI execution remains environment-dependent.

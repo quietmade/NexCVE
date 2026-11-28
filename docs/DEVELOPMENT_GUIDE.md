@@ -142,3 +142,5 @@ never be reused in production or committed as real credentials.
 generated from the project virtual environment. It excludes the editable local
 package and may require regeneration when the Python version, platform, or
 dependency declarations change; it is not a universal cross-platform lockfile.
+
+NVD acquisition is explicit and fixture-friendly. Configure `NVD_API_KEY` only in the runtime environment when needed; use `NvdApiClient(base_url=...)` with a local test server or fixture adapter for tests. Do not place keys in `.env.example`, source, logs, or Postman files.

@@ -31,3 +31,5 @@ exploitation; EPSS does not prove exploitation; severity does not prove
 exploitability.
 
 Threat-intelligence quality checks keep KEV membership, EPSS probability, and CVSS severity independent. KEV identifiers and dates are validated; EPSS scores and percentiles must be within 0..1; source snapshots, observation dates, and raw payloads remain traceable.
+
+NVD validation requires CVE identifiers and timestamps to be valid, CVSS base scores to be within 0..10, and source payloads to remain available. Unsupported or incomplete applicability data is retained in the original configuration tree rather than silently discarded.

@@ -17,3 +17,5 @@ No domain implementation, database migration, deployment workflow, or production
 - M4.3 acquisition and normalization: added opt-in official Git synchronization, local checkout discovery, source revision checkpoints, and provenance-preserving lifecycle/description/reference assertions.
 - M4.4 threat intelligence: added CISA KEV and FIRST EPSS adapters, typed historical observations, provenance links, validation, idempotency, and quarantine handling.
 - Added PostgreSQL 16 CI service-container migration and persistence integration checks; local PostgreSQL verification remains pending.
+
+- M4.5 NVD enrichment: added API 2.0 parsing/acquisition, bounded pagination and retry handling, CVSS/CWE/reference/CPE provenance, historical records, and PostgreSQL CI coverage.

@@ -401,10 +401,15 @@ class CvssMetric(Base):
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=new_uuid)
     vulnerability_id: Mapped[UUID] = mapped_column(ForeignKey("vulnerabilities.id"), nullable=False)
     source_id: Mapped[UUID | None] = mapped_column(ForeignKey("sources.id"))
+    raw_observation_id: Mapped[UUID | None] = mapped_column(ForeignKey("raw_observations.id"))
     version: Mapped[str] = mapped_column(String(20), nullable=False)
     vector: Mapped[str | None] = mapped_column(String(255))
     base_score: Mapped[float | None] = mapped_column(Numeric(4, 2))
     severity: Mapped[str | None] = mapped_column(String(20))
+    exploitability_score: Mapped[float | None] = mapped_column(Numeric(5, 2))
+    impact_score: Mapped[float | None] = mapped_column(Numeric(5, 2))
+    metric_type: Mapped[str | None] = mapped_column(String(50))
+    assessment_source: Mapped[str | None] = mapped_column(String(255))
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     vulnerability: Mapped[Vulnerability] = relationship(back_populates="cvss_metrics")
@@ -416,14 +421,21 @@ class CweClassification(Base):
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=new_uuid)
     vulnerability_id: Mapped[UUID] = mapped_column(ForeignKey("vulnerabilities.id"), nullable=False)
     source_id: Mapped[UUID | None] = mapped_column(ForeignKey("sources.id"))
+    raw_observation_id: Mapped[UUID | None] = mapped_column(ForeignKey("raw_observations.id"))
     cwe_id: Mapped[str] = mapped_column(String(50), nullable=False)
     name: Mapped[str | None] = mapped_column(String(255))
+    language: Mapped[str | None] = mapped_column(String(20))
+    description: Mapped[str | None] = mapped_column(Text)
 
     vulnerability: Mapped[Vulnerability] = relationship(back_populates="cwe_classifications")
 
     __table_args__ = (
         UniqueConstraint(
-            "vulnerability_id", "cwe_id", "source_id", name="uq_vulnerability_cwe_source"
+            "vulnerability_id",
+            "cwe_id",
+            "source_id",
+            "raw_observation_id",
+            name="uq_vulnerability_cwe_source_observation",
         ),
     )
 
@@ -488,6 +500,47 @@ class EpssObservation(Base):
     )
 
 
+class NvdApplicability(Base):
+    __tablename__ = "nvd_applicabilities"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=new_uuid)
+    vulnerability_id: Mapped[UUID] = mapped_column(ForeignKey("vulnerabilities.id"), nullable=False)
+    source_id: Mapped[UUID] = mapped_column(ForeignKey("sources.id"), nullable=False)
+    raw_observation_id: Mapped[UUID | None] = mapped_column(ForeignKey("raw_observations.id"))
+    configuration_id: Mapped[str | None] = mapped_column(String(255))
+    match_criteria_id: Mapped[str | None] = mapped_column(String(255))
+    cpe_name: Mapped[str | None] = mapped_column(String(2048))
+    vulnerable: Mapped[bool | None] = mapped_column(Boolean)
+    version_start_including: Mapped[str | None] = mapped_column(String(255))
+    version_start_excluding: Mapped[str | None] = mapped_column(String(255))
+    version_end_including: Mapped[str | None] = mapped_column(String(255))
+    version_end_excluding: Mapped[str | None] = mapped_column(String(255))
+    tree: Mapped[dict[str, Any]] = mapped_column(JSON_VALUE_TYPE, nullable=False)
+
+    vulnerability: Mapped[Vulnerability] = relationship()
+
+    __table_args__ = (
+        Index("ix_nvd_applicabilities_vulnerability", "vulnerability_id"),
+        Index("ix_nvd_applicabilities_criteria", "match_criteria_id"),
+    )
+
+
+class NvdReference(Base):
+    __tablename__ = "nvd_references"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=new_uuid)
+    vulnerability_id: Mapped[UUID] = mapped_column(ForeignKey("vulnerabilities.id"), nullable=False)
+    source_id: Mapped[UUID] = mapped_column(ForeignKey("sources.id"), nullable=False)
+    raw_observation_id: Mapped[UUID | None] = mapped_column(ForeignKey("raw_observations.id"))
+    url: Mapped[str] = mapped_column(String(2048), nullable=False)
+    source_name: Mapped[str | None] = mapped_column(String(255))
+    tags: Mapped[list[str] | None] = mapped_column(JSON_VALUE_TYPE)
+
+    vulnerability: Mapped[Vulnerability] = relationship()
+
+    __table_args__ = (Index("ix_nvd_references_vulnerability", "vulnerability_id"),)
+
+
 class RemediationReference(Base):
     __tablename__ = "remediation_references"
 
@@ -529,6 +582,7 @@ ALL_MODELS: tuple[type[Base], ...] = (
     Source,
     ParserVersion,
     IngestionRun,
+    SourceSyncCheckpoint,
     RawObservation,
     QuarantineRecord,
     Vulnerability,
@@ -543,6 +597,8 @@ ALL_MODELS: tuple[type[Base], ...] = (
     RevisionAssertion,
     CvssMetric,
     CweClassification,
+    NvdApplicability,
+    NvdReference,
     KevRecord,
     EpssObservation,
     RemediationReference,

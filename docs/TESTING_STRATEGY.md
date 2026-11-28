@@ -73,3 +73,5 @@ PostgreSQL integration is separate from SQLite verification. CI provisions
 PostgreSQL 16 and tests migration cycles, expected tables, UUID/JSONB support,
 foreign-key-backed persistence, and transaction rollback. It has not been
 executed in the current local environment.
+
+M4.5 tests cover NVD API 2.0 parsing, malformed responses, pagination/date filters, optional API-key handling, CVSS/CWE/reference/CPE normalization, changed-record history, and checkpoint persistence. PostgreSQL CI additionally checks NVD JSON applicability/reference and CVSS persistence; live NVD network access is not used.

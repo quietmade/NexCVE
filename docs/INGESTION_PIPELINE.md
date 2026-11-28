@@ -84,3 +84,7 @@ sanitize any rendered markup, and never execute source content.
 ## M4.4 threat-intelligence enrichment
 
 The internal `ThreatIntelEngine` reuses raw observations, checksums, quarantine, runs, and checkpoints for CISA KEV and FIRST EPSS. KEV entries are source-reported catalog membership and are not CVSS severity or independent exploitation verification. EPSS entries are dated 0–1 probabilities and are not proof of exploitation. Typed rows retain their raw-observation links; unchanged source key/checksum pairs are skipped and changed observations remain historical.
+
+## M4.5 NVD enrichment
+
+NVD API 2.0 is represented by `NvdAdapter`, `NvdApiClient`, and `NvdEngine`. The client uses bounded offset pagination (`startIndex`/`resultsPerPage`), optional `NVD_API_KEY`, configurable base URL and timeout, and bounded backoff for 429/5xx/network failures. It is caller-controlled and never runs at application startup. NVD records preserve raw JSON, source timestamps, CVSS assessments, CWE values, references, and the complete nested configuration tree. Source checkpoints advance only after a complete run.

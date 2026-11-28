@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from nexcve_api.db.base import Source, Vulnerability
+from nexcve_api.db.base import CvssMetric, NvdApplicability, NvdReference, Source, Vulnerability
 from nexcve_api.db.session import create_database_engine
 
 pytestmark = pytest.mark.skipif(
@@ -22,6 +22,8 @@ def test_postgres_models_jsonb_uuid_and_transaction_rollback() -> None:
         assert connection.dialect.has_table(connection, "source_sync_checkpoints")
         assert connection.dialect.has_table(connection, "kev_records")
         assert connection.dialect.has_table(connection, "epss_observations")
+        assert connection.dialect.has_table(connection, "nvd_applicabilities")
+        assert connection.dialect.has_table(connection, "nvd_references")
 
     with Session(engine) as session:
         source = Source(key="postgres-integration", name="PostgreSQL integration")
@@ -41,4 +43,30 @@ def test_postgres_models_jsonb_uuid_and_transaction_rollback() -> None:
                 raise RuntimeError("rollback fixture")
 
         assert session.get(Source, source.id) is not None
+        session.add(
+            NvdApplicability(
+                vulnerability_id=vulnerability.id,
+                source_id=source.id,
+                tree={"operator": "AND", "children": [{"negate": False}]},
+            )
+        )
+        session.add(
+            NvdReference(
+                vulnerability_id=vulnerability.id,
+                source_id=source.id,
+                url="https://example.test/nvd",
+                tags=["vendor-advisory"],
+            )
+        )
+        session.add(
+            CvssMetric(
+                vulnerability_id=vulnerability.id,
+                source_id=source.id,
+                version="4.0",
+                vector="CVSS:4.0/AV:N",
+                base_score=7.5,
+            )
+        )
+        session.commit()
+        assert session.get(Vulnerability, vulnerability.id).canonical_id == "CVE-2099-1234"
     engine.dispose()

@@ -26,3 +26,5 @@ Future: broader sources, news aggregation, richer analytics, graph visualization
 M4.3 added explicit CVE List V5 checkout acquisition, source revision checkpoints, and field-level provenance normalization; scheduling and projections remain deferred.
 M4.4 adds KEV catalog membership and historical EPSS probability enrichment while keeping exploitation evidence, probability, and severity distinct.
 PostgreSQL integration verification remains an environment-dependent release gate; CI coverage is configured but not locally executed.
+
+M4.5 adds NVD API 2.0 enrichment for CVSS, CWE, references, and nested CPE applicability while preserving source-specific historical evidence.
