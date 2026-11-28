@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
+import { absoluteUrl } from "../lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    { url: "http://localhost:3000", changeFrequency: "daily", priority: 1 },
-    { url: "http://localhost:3000/search", changeFrequency: "daily", priority: .8 },
-    { url: "http://localhost:3000/analytics", changeFrequency: "daily", priority: .7 },
-    { url: "http://localhost:3000/about", changeFrequency: "monthly", priority: .5 },
+    { url: absoluteUrl("/"), changeFrequency: "daily", priority: 1 },
+    { url: absoluteUrl("/search"), changeFrequency: "daily", priority: 0.8 },
+    { url: absoluteUrl("/analytics"), changeFrequency: "daily", priority: 0.7 },
+    { url: absoluteUrl("/about"), changeFrequency: "monthly", priority: 0.5 },
   ];
 }

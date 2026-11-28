@@ -10,10 +10,12 @@ export function SearchBar({
   onSearch: (value: string) => void;
 }) {
   const [value, setValue] = useState(initialValue);
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onSearch(value.trim());
   }
+
   return (
     <form className="search-bar" onSubmit={submit} role="search">
       <label className="sr-only" htmlFor="vulnerability-search">Search CVE or keyword</label>
@@ -23,9 +25,18 @@ export function SearchBar({
         value={value}
         onChange={(event) => setValue(event.target.value)}
         placeholder="Search CVE ID, vendor, product, or keyword"
+        autoComplete="off"
+        spellCheck={false}
       />
       {value && (
-        <button type="button" className="clear-search" onClick={() => { setValue(""); onSearch(""); }}>
+        <button
+          type="button"
+          className="clear-search"
+          onClick={() => {
+            setValue("");
+            onSearch("");
+          }}
+        >
           Clear
         </button>
       )}

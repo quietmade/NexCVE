@@ -25,3 +25,4 @@ No domain implementation, database migration, deployment workflow, or production
 - M5.1 discovery: added keyword search, filtering/sorting support, shareable search URLs, and a responsive Next.js vulnerability explorer.
 - M5.3 analytics: added SQL-backed overview, severity, trends, KEV, EPSS, CWE, vendor, and product analytics with a responsive dashboard.
 - M5.4 public experience: added shared navigation/footer, live homepage metrics, methodology page, custom 404, sitemap, robots, focus states, and reduced-motion support.
+- M5.5 interface 2.0: rebuilt the public frontend on a dark-first design system with a new application shell, redesigned homepage, search workspace, analytics dashboard, intelligence profile layout, methodology content, SEO metadata, sitemap/robots configuration, and accessible UI primitives. No backend or API contract changes.

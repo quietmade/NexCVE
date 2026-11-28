@@ -58,3 +58,4 @@ The implementation order and dependencies are specified in `ROADMAP.md`. M3 esta
 - [x] M5.1 search, discovery, and responsive Next.js interface backed by real public API data.
 - [x] M5.3 vulnerability analytics API and responsive dashboard using database-level aggregations.
 - [x] M5.4 public experience polish: shared navigation, live homepage statistics, methodology page, error routes, SEO metadata, sitemap, and robots configuration.
+- [x] M5.5 NexCVE Intelligence Interface 2.0: dark-first design system, shared shell and UI primitives, redesigned homepage/search/analytics/profile/methodology pages, and per-route SEO metadata. Frontend-only; no API or database changes.
