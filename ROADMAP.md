@@ -29,3 +29,4 @@ PostgreSQL integration verification remains an environment-dependent release gat
 
 M4.5 adds NVD API 2.0 enrichment for CVSS, CWE, references, and nested CPE applicability while preserving source-specific historical evidence.
 M4.6 adds queryable vulnerability timelines, deterministic change events, historical enrichment views, and source comparison.
+M4.7 adds deterministic data-quality findings and provenance-preserving cross-source reconciliation.

@@ -24,3 +24,23 @@ Public routes are:
 
 Events are created only from accepted source observations. Missing source data
 does not create a removal event.
+
+## M4.7 quality and reconciliation
+
+Quality evaluation is read-only and never repairs source evidence. Findings use
+stable rule identifiers and `error`, `warning`, or `info` severity. Completeness
+reports each required CVE field separately; source coverage reports distinct
+observed sources and observation count; freshness reports the latest stored
+observation timestamp and is unavailable when no observation exists. No
+universal source ranking or aggregate score is inferred.
+
+M4.7 routes:
+
+- `GET /v1/vulnerabilities/{cve_id}/quality`
+- `GET /v1/vulnerabilities/{cve_id}/quality/findings`
+- `GET /v1/vulnerabilities/{cve_id}/quality/reconciliation?field=...`
+- `GET /v1/vulnerabilities/{cve_id}/quality/completeness`
+
+Reconciliation normalizes only harmless whitespace and case differences for
+text comparison. Missing values are omitted rather than treated as conflicts;
+reported contributions remain source-specific.

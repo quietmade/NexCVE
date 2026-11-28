@@ -17,6 +17,9 @@ personalization, news correlation, or graph visualization.
 - **Database:** never exposed directly to clients.
 - **Frontend:** consumes versioned typed API responses and does not normalize
   authoritative data.
+- **Quality:** versioned read endpoints expose structured findings,
+  completeness, source coverage, freshness, and source comparisons without
+  selecting a universal authority.
 
 ## Contract requirements
 

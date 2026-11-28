@@ -134,7 +134,7 @@ class TimelineQueryService:
         ).all()
 
     def source_comparison(self, cve_id: str, field: str) -> Sequence:
-        return self.session.scalars(
+        return self.session.execute(
             select(Assertion, AssertionVersion)
             .join(AssertionVersion, AssertionVersion.assertion_id == Assertion.id)
             .join(Vulnerability)

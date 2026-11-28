@@ -20,3 +20,4 @@ No domain implementation, database migration, deployment workflow, or production
 
 - M4.5 NVD enrichment: added API 2.0 parsing/acquisition, bounded pagination and retry handling, CVSS/CWE/reference/CPE provenance, historical records, and PostgreSQL CI coverage.
 - M4.6 timeline intelligence: added deterministic provenance-linked events, historical query services, source comparison, and versioned vulnerability history routes.
+- M4.7 data quality: added structured validation findings, transparent completeness/coverage/freshness summaries, and conflict-preserving reconciliation endpoints.
