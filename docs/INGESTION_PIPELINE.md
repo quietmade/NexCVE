@@ -88,3 +88,32 @@ The internal `ThreatIntelEngine` reuses raw observations, checksums, quarantine,
 ## M4.5 NVD enrichment
 
 NVD API 2.0 is represented by `NvdAdapter`, `NvdApiClient`, and `NvdEngine`. The client uses bounded offset pagination (`startIndex`/`resultsPerPage`), optional `NVD_API_KEY`, configurable base URL and timeout, and bounded backoff for 429/5xx/network failures. It is caller-controlled and never runs at application startup. NVD records preserve raw JSON, source timestamps, CVSS assessments, CWE values, references, and the complete nested configuration tree. Source checkpoints advance only after a complete run.
+
+### CWE classification identity
+
+A persisted CWE classification is identified by
+`(vulnerability_id, cwe_id, source_id, raw_observation_id)`, enforced by the
+`uq_vulnerability_cwe_source_observation` constraint. NVD payloads can report
+the same `CWE-*` value in more than one weakness entry, repeat it inside a
+single description list, or attach language variants of the same value.
+
+`NvdEngine` therefore collapses CWE descriptions per observation before
+inserting rows:
+
+- One row is written per `cwe_id` for the observation, so repeated values and
+  language variants cannot create duplicate identities.
+- Distinct `cwe_id` values are always preserved.
+- When a value appears in multiple languages, the English description is
+  preferred when present; otherwise the first occurrence in payload order is
+  kept. The schema stores one language per identity, so other variants are not
+  silently lost as evidence: the complete raw observation payload retains every
+  weakness entry and description.
+- Malformed weakness entries or descriptions, and non-`CWE-` values such as
+  `NVD-CWE-noinfo`, are skipped rather than failing the run.
+
+Because `raw_observation_id` is part of the identity, a changed NVD payload
+creates a new observation and new historical classification rows instead of
+overwriting earlier evidence. Replaying an unchanged payload is skipped by the
+content checksum (`unchanged_count`) and inserts nothing. Duplicate-identity
+failures are fixed by deduplicating before insert; database integrity errors
+are not suppressed.

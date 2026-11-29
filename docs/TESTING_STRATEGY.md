@@ -74,7 +74,7 @@ PostgreSQL 16 and tests migration cycles, expected tables, UUID/JSONB support,
 foreign-key-backed persistence, and transaction rollback. It has not been
 executed in the current local environment.
 
-M4.5 tests cover NVD API 2.0 parsing, malformed responses, pagination/date filters, optional API-key handling, CVSS/CWE/reference/CPE normalization, changed-record history, and checkpoint persistence. PostgreSQL CI additionally checks NVD JSON applicability/reference and CVSS persistence; live NVD network access is not used.
+M4.5 tests cover NVD API 2.0 parsing, malformed responses, pagination/date filters, optional API-key handling, CVSS/CWE/reference/CPE normalization, changed-record history, and checkpoint persistence. PostgreSQL CI additionally checks NVD JSON applicability/reference and CVSS persistence; live NVD network access is not used. CWE regression tests cover repeated descriptions, repeated weakness entries, language variants, distinct identifiers, incomplete payloads, replay idempotency, and multi-observation history; a PostgreSQL integration test verifies duplicate payloads under the real unique constraint.
 
 M4.6 tests cover deterministic event creation, replay idempotency, chronological
 ordering, filtering, pagination, and API route registration. PostgreSQL CI also

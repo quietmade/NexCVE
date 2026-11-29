@@ -229,23 +229,44 @@ class NvdEngine:
         observation: RawObservation,
         payload: dict[str, Any],
     ) -> None:
-        for weakness in payload.get("weaknesses", []):
-            for description in (
-                weakness.get("description", []) if isinstance(weakness, dict) else []
-            ):
+        # CWE identity is (vulnerability_id, cwe_id, source_id, raw_observation_id).
+        # NVD can repeat the same CWE value across weakness entries or language
+        # variants, which would insert duplicate identities in one flush. Keep one
+        # deterministic row per identity; the raw observation retains every value.
+        selected: dict[str, dict[str, Any]] = {}
+        order: list[str] = []
+        weaknesses = payload.get("weaknesses")
+        if not isinstance(weaknesses, list):
+            return
+        for weakness in weaknesses:
+            if not isinstance(weakness, dict):
+                continue
+            descriptions = weakness.get("description", [])
+            if not isinstance(descriptions, list):
+                continue
+            for description in descriptions:
+                if not isinstance(description, dict):
+                    continue
                 value = description.get("value")
                 if not isinstance(value, str) or not value.startswith("CWE-"):
                     continue
-                self.session.add(
-                    CweClassification(
-                        vulnerability=vulnerability,
-                        source_id=run.source_id,
-                        raw_observation_id=observation.id,
-                        cwe_id=value,
-                        language=description.get("lang"),
-                        description=description.get("value"),
-                    )
+                if value not in selected:
+                    selected[value] = description
+                    order.append(value)
+                elif description.get("lang") == "en" and selected[value].get("lang") != "en":
+                    selected[value] = description
+        for value in order:
+            description = selected[value]
+            self.session.add(
+                CweClassification(
+                    vulnerability=vulnerability,
+                    source_id=run.source_id,
+                    raw_observation_id=observation.id,
+                    cwe_id=value,
+                    language=description.get("lang"),
+                    description=description.get("value"),
                 )
+            )
 
     def _references(
         self,

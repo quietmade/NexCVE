@@ -1,11 +1,12 @@
 import os
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from nexcve_api.db.base import (
     CvssMetric,
+    CweClassification,
     NvdApplicability,
     NvdReference,
     Source,
@@ -13,6 +14,8 @@ from nexcve_api.db.base import (
     Vulnerability,
 )
 from nexcve_api.db.session import create_database_engine
+from nexcve_api.ingestion.nvd import NvdAdapter
+from nexcve_api.ingestion.nvd_engine import NvdEngine
 
 pytestmark = pytest.mark.skipif(
     not os.getenv("NEXCVE_POSTGRES_INTEGRATION"),
@@ -85,4 +88,79 @@ def test_postgres_models_jsonb_uuid_and_transaction_rollback() -> None:
         )
         session.commit()
         assert session.get(Vulnerability, vulnerability.id).canonical_id == "CVE-2099-1234"
+    engine.dispose()
+
+
+def nvd_payload(weaknesses: list[dict], *, score: float = 7.5) -> dict:
+    return {
+        "resultsPerPage": 1,
+        "startIndex": 0,
+        "totalResults": 1,
+        "vulnerabilities": [
+            {
+                "cve": {
+                    "id": "CVE-2099-0002",
+                    "published": "2099-01-01T00:00:00.000Z",
+                    "lastModified": "2099-01-02T00:00:00.000Z",
+                    "descriptions": [{"lang": "en", "value": "integration fixture"}],
+                    "metrics": {
+                        "cvssMetricV31": [
+                            {
+                                "source": "nvd@nist.gov",
+                                "type": "Primary",
+                                "cvssData": {
+                                    "version": "3.1",
+                                    "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                                    "baseScore": score,
+                                    "baseSeverity": "HIGH",
+                                },
+                            }
+                        ]
+                    },
+                    "weaknesses": weaknesses,
+                }
+            }
+        ],
+    }
+
+
+def test_postgres_nvd_duplicate_cwe_classifications_are_idempotent() -> None:
+    engine = create_database_engine()
+    with Session(engine) as session:
+        source = Source(key="postgres-nvd-cwe", name="PostgreSQL NVD CWE integration")
+        vulnerability = Vulnerability(canonical_id="CVE-2099-0002")
+        session.add_all([source, vulnerability])
+        session.commit()
+
+        repeated = [
+            {"description": [{"lang": "en", "value": "CWE-79"}]},
+            {
+                "description": [
+                    {"lang": "en", "value": "CWE-79"},
+                    {"lang": "es", "value": "CWE-79"},
+                ]
+            },
+        ]
+        nvd = NvdEngine(session)
+        first = nvd.run(NvdAdapter(nvd_payload(repeated)), source, "pg-cwe-1")
+        second = nvd.run(NvdAdapter(nvd_payload(repeated)), source, "pg-cwe-1")
+
+        assert first.status == "COMPLETED"
+        assert second.unchanged_count == 1
+        count = session.scalar(
+            select(func.count(CweClassification.id)).where(
+                CweClassification.vulnerability_id == vulnerability.id
+            )
+        )
+        assert count == 1
+
+        expanded = repeated + [{"description": [{"lang": "en", "value": "CWE-89"}]}]
+        third = nvd.run(NvdAdapter(nvd_payload(expanded, score=8.0)), source, "pg-cwe-2")
+        assert third.status == "COMPLETED"
+        identifiers = session.scalars(
+            select(CweClassification.cwe_id)
+            .where(CweClassification.vulnerability_id == vulnerability.id)
+            .order_by(CweClassification.cwe_id)
+        ).all()
+        assert identifiers == ["CWE-79", "CWE-79", "CWE-89"]
     engine.dispose()
