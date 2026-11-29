@@ -1,7 +1,7 @@
 import os
 
 import pytest
-from sqlalchemy import func, select, text
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.orm import Session
 
 from nexcve_api.db.base import (
@@ -141,26 +141,38 @@ def test_postgres_nvd_duplicate_cwe_classifications_are_idempotent() -> None:
                 ]
             },
         ]
-        nvd = NvdEngine(session)
-        first = nvd.run(NvdAdapter(nvd_payload(repeated)), source, "pg-cwe-1")
-        second = nvd.run(NvdAdapter(nvd_payload(repeated)), source, "pg-cwe-1")
+        try:
+            nvd = NvdEngine(session)
+            first = nvd.run(NvdAdapter(nvd_payload(repeated)), source, "pg-cwe-1")
+            second = nvd.run(NvdAdapter(nvd_payload(repeated)), source, "pg-cwe-1")
 
-        assert first.status == "COMPLETED"
-        assert second.unchanged_count == 1
-        count = session.scalar(
-            select(func.count(CweClassification.id)).where(
-                CweClassification.vulnerability_id == vulnerability.id
+            assert first.status == "COMPLETED"
+            assert second.unchanged_count == 1
+            count = session.scalar(
+                select(func.count(CweClassification.id)).where(
+                    CweClassification.vulnerability_id == vulnerability.id
+                )
             )
-        )
-        assert count == 1
+            assert count == 1
 
-        expanded = repeated + [{"description": [{"lang": "en", "value": "CWE-89"}]}]
-        third = nvd.run(NvdAdapter(nvd_payload(expanded, score=8.0)), source, "pg-cwe-2")
-        assert third.status == "COMPLETED"
-        identifiers = session.scalars(
-            select(CweClassification.cwe_id)
-            .where(CweClassification.vulnerability_id == vulnerability.id)
-            .order_by(CweClassification.cwe_id)
-        ).all()
-        assert identifiers == ["CWE-79", "CWE-79", "CWE-89"]
+            expanded = repeated + [{"description": [{"lang": "en", "value": "CWE-89"}]}]
+            third = nvd.run(NvdAdapter(nvd_payload(expanded, score=8.0)), source, "pg-cwe-2")
+            assert third.status == "COMPLETED"
+            identifiers = session.scalars(
+                select(CweClassification.cwe_id)
+                .where(CweClassification.vulnerability_id == vulnerability.id)
+                .order_by(CweClassification.cwe_id)
+            ).all()
+            assert identifiers == ["CWE-79", "CWE-79", "CWE-89"]
+        finally:
+            # Historical rows share (vulnerability, CWE, source) across observations.
+            # Earlier migration downgrades restore the stricter unique constraint, so
+            # the fixture must not leave those rows behind.
+            session.rollback()
+            session.execute(
+                delete(CweClassification).where(
+                    CweClassification.vulnerability_id == vulnerability.id
+                )
+            )
+            session.commit()
     engine.dispose()
